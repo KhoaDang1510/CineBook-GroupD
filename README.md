@@ -1,5 +1,7 @@
 # CineBook – Hệ thống quản lý đặt vé xem phim (C++ / OOP)
 
+> **Nguồn gốc mã nguồn:** hệ thống được phát triển ban đầu tại repo https://github.com/KhoaDang1510/CinemaBooking (28–30/11/2026, trưởng nhóm dựng với sự hỗ trợ của AI). Repo này được tạo ngày 2/12/2026 để chia module: mỗi thành viên tải lên và phụ trách trình bày module của mình.
+
 Ứng dụng web đặt vé xem phim. Toàn bộ nghiệp vụ viết bằng C++ theo hướng đối tượng, giao diện chạy trên trình duyệt. Thư viện Crow đóng vai trò web server.
 
 ## 1. Cách chạy
