@@ -1,6 +1,6 @@
 # CineBook – Hệ thống quản lý đặt vé xem phim (C++ / OOP)
 
-> **Nguồn gốc mã nguồn:** hệ thống được phát triển ban đầu tại repo https://github.com/KhoaDang1510/CineBook-GroupD (28–30/11/2026, trưởng nhóm dựng với sự hỗ trợ của AI). Repo này được tạo ngày 2/12/2026 để chia module: mỗi thành viên tải lên và phụ trách trình bày module của mình.
+> **Nguồn gốc mã nguồn:** hệ thống được phát triển ban đầu tại repo https://github.com/KhoaDang1510/CinemaBooking (28–30/11/2026, trưởng nhóm dựng với sự hỗ trợ của AI). Repo này được tạo ngày 2/12/2026 để chia module: mỗi thành viên tải lên và phụ trách trình bày module của mình.
 
 Ứng dụng web đặt vé xem phim. Toàn bộ nghiệp vụ viết bằng C++ theo hướng đối tượng, giao diện chạy trên trình duyệt. Thư viện Crow đóng vai trò web server.
 
@@ -10,10 +10,9 @@
 
 **Cách nhanh (Windows, không cần cài gì):** vào mục **Releases** bên phải trang GitHub → tải `CinemaBooking_Release.zip` → giải nén → nhấp đúp `cinema.exe` → mở http://localhost:8080
 
-1. Đặt file `crow_all.h` (Crow v1.3.x) vào thư mục `include/`.
-2. Cài Asio. Trong MSYS2 UCRT64, chạy: `pacman -S --needed mingw-w64-ucrt-x86_64-asio`
-3. Trong VS Code, chạy **CMake: Delete Cache and Reconfigure**, sau đó **Build** rồi **▶ Run**.
-4. Mở trình duyệt tại **http://localhost:8080**
+1. Thư viện Crow và Asio đã có sẵn trong repo. Chỉ cần cài g++ và CMake (Windows: MSYS2 UCRT64).
+2. Trong VS Code, chạy **CMake: Delete Cache and Reconfigure**, sau đó **Build** rồi **▶ Run**.
+3. Mở trình duyệt tại **http://localhost:8080**
 
 Lần chạy đầu tiên, chương trình tự tạo dữ liệu mẫu trong thư mục `data/`.
 
@@ -133,19 +132,3 @@ Danh sách ghế đã bán **không lưu riêng**. Khi khởi động, chương 
 | POST/PUT/DELETE | /api/admin/movies[/{id}] | Thêm, sửa, xóa phim |
 | POST/DELETE | /api/admin/showtimes[/{id}] | Thêm, xóa suất chiếu |
 
-## 9. Câu hỏi vấn đáp thường gặp
-
-- **Vì sao Seat là lớp trừu tượng?** Vì không tồn tại "ghế chung chung". Mỗi ghế phải thuộc một loại cụ thể và tự biết cách tính giá.
-- **Bỏ `virtual` ở `getPrice` thì sao?** Hàm đang là thuần ảo (`= 0`), nên bỏ `virtual` sẽ gây lỗi biên dịch. Nếu đó là hàm thường thì `seat->getPrice()` luôn gọi phiên bản của lớp Seat, đa hình mất tác dụng.
-- **Vì sao cần `virtual ~Seat()`?** Để khi `unique_ptr<Seat>` xóa một `VipSeat`, destructor của lớp con cũng được gọi.
-- **Vì sao Room lưu `vector<unique_ptr<Seat>>` mà không lưu `vector<Seat>`?** Seat là lớp trừu tượng nên không tạo đối tượng được. Lưu theo giá trị còn gây *object slicing*, tức là mất phần của lớp con.
-- **Hợp thành khác kết hợp thế nào?** Room *sở hữu* Seat: phòng bị xóa thì ghế mất theo. Showtime chỉ *tham chiếu* tới Movie: xóa suất chiếu thì phim vẫn còn.
-- **Vì sao `operator<<` là `friend`?** Vì vế trái của phép in là `std::ostream`, không phải đối tượng của lớp. Khai báo `friend` để hàm đọc được thuộc tính private.
-
-## 10. Bài tập tự luyện (giống yêu cầu sửa trực tiếp khi bảo vệ)
-
-1. Thêm loại ghế `SweetboxSeat` (giá ×2.5). Sửa `Seat.h/.cpp`, `Seat::create()`, quy tắc trong `Room::buildSeats()`, và thêm màu trong `style.css`.
-2. Thêm phương thức thanh toán `ZaloPayPayment`. Sửa `Payment.h/.cpp` và `CinemaSystem::getPaymentMethods()`.
-3. Giảm giá cho khách hạng Vàng. Thêm hàm ảo `discountRate()` vào `Person`.
-4. Thêm luật giá `LateNightRule` (suất sau 22h giảm 10%). Chỉ cần thêm một lớp con của `PricingRule` và một dòng `push_back` trong constructor của `CinemaSystem`.
-5. Thêm tiêu chí chọn ghế `VipFirstStrategy` (ưu tiên ghế VIP). Thêm lớp con của `SeatStrategy` và sửa `SeatStrategy::create()`.
