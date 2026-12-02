@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBook - Đặt vé xem phim</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-nav="movies">🎬 <span>CineBook</span></div>
+    <nav class="nav">
+      <button data-nav="movies">Phim đang chiếu</button>
+      <button data-nav="marathon">Cày phim liền mạch</button>
+      <button data-nav="mybookings">Vé của tôi</button>
+      <button data-nav="admin" id="nav-admin" class="hidden">Quản trị</button>
+    </nav>
+    <div class="user-area" id="user-area"></div>
+  </header>
+
+  <main id="app">
+    <!-- Danh sach phim -->
+    <section id="view-movies" class="view">
+      <div class="hero">
+        <h1>Đặt vé xem phim nhanh chóng</h1>
+        <p>Chọn phim, chọn suất, chọn ghế và thanh toán chỉ trong vài bước.</p>
+      </div>
+      <div class="mood-box">
+        <h3>Hôm nay bạn thấy thế nào?</h3>
+        <div id="mood-chips" class="genre-chips"></div>
+      </div>
+      <div class="filters">
+        <input id="movie-search" type="search" placeholder="🔍 Tìm tên phim (gõ không dấu cũng được)...">
+        <div id="genre-chips" class="genre-chips"></div>
+      </div>
+      <div id="movie-grid" class="movie-grid"></div>
+    </section>
+
+    <!-- Suat chieu cua 1 phim -->
+    <section id="view-showtimes" class="view hidden">
+      <button class="back" data-nav="movies">← Danh sách phim</button>
+      <div id="movie-detail"></div>
+      <h2>Chọn suất chiếu</h2>
+      <div id="showtime-list"></div>
+    </section>
+
+    <!-- So do ghe -->
+    <section id="view-seats" class="view hidden">
+      <button class="back" id="back-to-showtimes">← Chọn suất khác</button>
+      <div id="seat-header"></div>
+      <div class="booking-layout">
+        <div class="seat-area">
+          <div class="screen">MÀN HÌNH</div>
+          <div id="seat-map" class="seat-map"></div>
+          <div class="exits"><span>🚪 Lối ra</span><span>🚪 Lối ra</span></div>
+          <div class="legend">
+            <span><i class="seat-demo Thuong"></i>Thường</span>
+            <span><i class="seat-demo VIP"></i>VIP</span>
+            <span><i class="seat-demo Doi"></i>Ghế đôi</span>
+            <span><i class="seat-demo selected"></i>Đang chọn</span>
+            <span><i class="seat-demo booked"></i>Đã bán</span>
+          </div>
+        </div>
+        <aside class="summary">
+          <div class="assistant">
+            <h4>✨ Chọn ghế giúp tôi</h4>
+            <div class="assistant-row">
+              <label>Số người<select id="rec-count"></select></label>
+              <label>Tiêu chí<select id="rec-strategy"></select></label>
+            </div>
+            <div id="rec-note" class="muted small"></div>
+            <button id="btn-recommend" class="secondary block">Gợi ý ghế</button>
+          </div>
+          <h3>Thông tin đặt vé</h3>
+          <div id="summary-seats" class="muted">Chưa chọn ghế</div>
+          <div class="summary-row"><span>Tạm tính</span><b id="summary-subtotal">0 đ</b></div>
+          <h4>Phương thức thanh toán</h4>
+          <div id="payment-list"></div>
+          <button id="btn-book" class="primary block" disabled>Đặt vé</button>
+          <p class="muted small">Tổng tiền cuối cùng do hệ thống tính theo phương thức thanh toán.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Cay phim lien mach -->
+    <section id="view-marathon" class="view hidden">
+      <div class="hero">
+        <h1>🍿 Cày phim liền mạch</h1>
+        <p>Chọn 2–3 phim muốn xem trong cùng một ngày. Hệ thống tìm các suất nối tiếp nhau,
+           tự chọn ghế đẹp và đặt tất cả trong một lần.</p>
+      </div>
+      <div class="panel">
+        <form id="form-marathon">
+          <div class="form-grid">
+            <label>Ngày xem<select name="date" id="mar-date" required></select></label>
+            <label>Số người<select name="people" id="mar-people"></select></label>
+            <label>Nghỉ giữa 2 phim tối đa<select name="maxGap">
+              <option value="30">30 phút</option>
+              <option value="60">60 phút</option>
+              <option value="90" selected>90 phút</option>
+              <option value="120">2 tiếng</option>
+            </select></label>
+          </div>
+          <p class="muted small">Chọn 2–3 phim:</p>
+          <div id="mar-movies" class="check-list"></div>
+          <button class="primary" type="submit">Tìm lịch xem</button>
+        </form>
+      </div>
+      <div id="mar-results"></div>
+    </section>
+
+    <!-- Ve cua toi -->
+    <section id="view-mybookings" class="view hidden">
+      <h2>Vé của tôi</h2>
+      <div id="my-profile"></div>
+      <div id="my-bookings"></div>
+    </section>
+
+    <!-- Dang nhap / dang ky -->
+    <section id="view-login" class="view hidden">
+      <div class="auth-box">
+        <div class="tabs">
+          <button class="tab active" data-auth="login">Đăng nhập</button>
+          <button class="tab" data-auth="register">Đăng ký</button>
+        </div>
+        <form id="form-login">
+          <label>Tên đăng nhập<input name="username" required></label>
+          <label>Mật khẩu<input name="password" type="password" required></label>
+          <button class="primary block" type="submit">Đăng nhập</button>
+          <p class="muted small">Tài khoản mẫu: <b>khach / 123456</b> · Quản trị: <b>admin / admin123</b></p>
+        </form>
+        <form id="form-register" class="hidden">
+          <label>Họ tên<input name="fullName" required></label>
+          <label>Tên đăng nhập<input name="username" required placeholder="3-20 ký tự: chữ, số, _"></label>
+          <label>Mật khẩu<input name="password" type="password" required placeholder="Ít nhất 6 ký tự"></label>
+          <button class="primary block" type="submit">Tạo tài khoản</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Quan tri -->
+    <section id="view-admin" class="view hidden">
+      <h2>Trang quản trị</h2>
+      <div class="tabs">
+        <button class="tab active" data-admin="stats">Thống kê</button>
+        <button class="tab" data-admin="movies">Phim</button>
+        <button class="tab" data-admin="showtimes">Suất chiếu</button>
+        <button class="tab" data-admin="bookings">Đơn vé</button>
+      </div>
+      <div id="admin-content"></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
